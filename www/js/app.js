@@ -216,11 +216,13 @@ document.addEventListener('pointerdown', (e) => {
 });
 
 /* Разблокировка звука первым касанием (браузеры) */
-const unlockOnce = () => {
-  snd.unlock();
-  ['pointerdown', 'keydown', 'touchend'].forEach((n) => document.removeEventListener(n, unlockOnce, true));
+const UNLOCK = ['pointerdown', 'keydown', 'touchend', 'click'];
+const unlockOnce = async () => {
+  // на iPhone pointerdown ещё не жест для звука — снимаем слушатели, только когда звук реально включился
+  if (!(await snd.unlock())) return;
+  UNLOCK.forEach((n) => document.removeEventListener(n, unlockOnce, true));
 };
-['pointerdown', 'keydown', 'touchend'].forEach((n) => document.addEventListener(n, unlockOnce, true));
+UNLOCK.forEach((n) => document.addEventListener(n, unlockOnce, true));
 
 window.addEventListener('hashchange', () => {
   const r = location.hash.slice(2);
@@ -259,13 +261,14 @@ async function intro(replay = false) {
   if (needTap) {
     el.classList.add('wait');
     const start = async () => {
-      el.removeEventListener('pointerdown', start);
+      el.removeEventListener('click', start);
       document.removeEventListener('keydown', start);
       await snd.unlock();
       el.classList.remove('wait');
       play();
     };
-    el.addEventListener('pointerdown', start);
+    // click, а не pointerdown: на iPhone звук разрешается только по завершённому касанию
+    el.addEventListener('click', start);
     document.addEventListener('keydown', start);
   } else play();
 }

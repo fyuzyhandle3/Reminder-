@@ -74,11 +74,8 @@ const vol = () => {
 /** Запуск контекста. Возвращает true, если звук реально может играть */
 export async function unlock() {
   if (!build()) return false;
-  if (ctx.state !== 'running') {
-    try {
-      await ctx.resume();
-    } catch {}
-  }
+  // iOS не отвечает на resume() вне настоящего жеста — не ждём вечно
+  if (ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 300))]);
   return ctx.state === 'running';
 }
 export const audioReady = () => !!ctx && ctx.state === 'running';
