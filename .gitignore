@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.tools/
+*.log
+.DS_Store
+Thumbs.db
+
+# Capacitor / Android build output
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/app/release/
+ios/App/build/
+ios/App/Pods/
+ios/App/CapApp-SPM/symlinks
+
+# локальные настройки инструментов
+.claude/
